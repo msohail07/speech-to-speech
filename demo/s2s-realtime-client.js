@@ -289,6 +289,7 @@ export class S2sRealtimeClient extends EventTarget {
     this._session.on("audio_interrupted", () => {
       if (this.options.transport === "websocket") this._interruptPlayback();
       else this._clearPlayback();
+      this.dispatchEvent(new CustomEvent("audio-interrupted"));
     });
 
     const initialEffort = this.options.reasoningEffort;
@@ -1019,6 +1020,26 @@ export class S2sRealtimeClient extends EventTarget {
     if (options.image) this._session?.addImage(options.image, { triggerResponse: false });
     this._responseRequested = true;
     this._transport?.requestResponse();
+  }
+
+  /** Inject a tagged board/drag/typed/nudge event into the live conversation.
+   *  @param {string} text
+   *  @param {{triggerResponse?: boolean}} [options] */
+  sendBoardEvent(text, { triggerResponse = true } = {}) {
+    if (!this._session || !this._transport || !text?.trim()) return false;
+    this._transport.sendEvent({
+      type: "conversation.item.create",
+      item: {
+        type: "message",
+        role: "user",
+        content: [{ type: "input_text", text: text.trim() }],
+      },
+    });
+    if (triggerResponse) {
+      this._responseRequested = true;
+      this._transport.requestResponse();
+    }
+    return true;
   }
 
   /** @param {boolean} muted */

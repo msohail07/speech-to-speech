@@ -160,16 +160,13 @@ function saveSettings(s) {
 function loadTools() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.tools) || "{}");
-    // Both tools default ON (web search still only activates when a key exists).
-    // We never call getUserMedia on page load — the camera only actually starts
-    // on a user gesture (conversation start), so a default-on flag doesn't
-    // silently resume the webcam; an explicit saved `false` is respected.
+    // The legacy demo remains voice-only even if old browser settings enabled video.
     return {
       web_search: raw.web_search ?? true,
-      camera_snapshot: raw.camera_snapshot ?? true,
+      camera_snapshot: false,
     };
   } catch {
-    return { web_search: true, camera_snapshot: true };
+    return { web_search: true, camera_snapshot: false };
   }
 }
 
@@ -373,7 +370,6 @@ function searchAvailable() {
 function activeToolDefs() {
   const defs = [];
   if (toolsEnabled.web_search && searchAvailable()) defs.push(TOOL_DEFS.web_search);
-  if (toolsEnabled.camera_snapshot) defs.push(TOOL_DEFS.camera_snapshot);
   return defs;
 }
 
@@ -646,7 +642,8 @@ function syncToolsUi() {
   toolWebSwitch.checked = toolsEnabled.web_search && avail;
   toolWebSwitch.disabled = !avail;
   toolWebRow.classList.toggle("disabled", !avail);
-  toolCamSwitch.checked = toolsEnabled.camera_snapshot;
+  toolCamSwitch.checked = false;
+  toolCamSwitch.disabled = true;
 
   if (serverSearchKey) {
     // Key lives server-side: show it as configured, never expose it.
@@ -680,27 +677,11 @@ toolWebSwitch.addEventListener("change", () => {
   pushToolsToSession();
 });
 
-toolCamSwitch.addEventListener("change", async () => {
-  if (toolCamSwitch.checked) {
-    try {
-      // Flipping the switch always re-requests the camera, so a permission that
-      // was only dismissed earlier is asked again here.
-      await enableCamera();
-    } catch (err) {
-      toolCamSwitch.checked = false;
-      const denied = err instanceof Error && (err.name === "NotAllowedError" || err.name === "SecurityError");
-      toolCamHint.textContent = denied
-        ? "Camera blocked. Allow it from the camera icon in your browser's address bar — it switches on automatically."
-        : `Camera unavailable${err instanceof Error ? `: ${err.message}` : ""}`;
-      return;
-    }
-    toolsEnabled.camera_snapshot = true;
-    toolCamHint.textContent = "Camera on. The assistant can take a snapshot when it needs to see.";
-  } else {
-    disableCamera();
-    toolsEnabled.camera_snapshot = false;
-    toolCamHint.textContent = "Let the assistant see through your webcam.";
-  }
+toolCamSwitch.addEventListener("change", () => {
+  // The local tutor is voice-only, including when an old page is cached.
+  toolCamSwitch.checked = false;
+  toolCamHint.textContent = "Camera is unavailable in this voice-only tutor.";
+  toolsEnabled.camera_snapshot = false;
   saveTools();
   pushToolsToSession();
 });
@@ -729,18 +710,7 @@ searchKeyInput.addEventListener("input", () => {
 // ── Camera ──────────────────────────────────────────────────────────────────
 
 async function enableCamera() {
-  if (cameraStream) return;
-  cameraStream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "user" },
-    audio: false,
-  });
-  camVideo.srcObject = cameraStream;
-  try { await camVideo.play(); } catch { /* autoplay quirks; muted video is fine */ }
-  camPip.classList.add("visible");
-  camPip.setAttribute("aria-hidden", "false");
-  // Lets the footer reflow to the bottom-right (and hide on mobile) while the
-  // webcam preview occupies the bottom of the stage.
-  document.body.classList.add("cam-on");
+  throw new Error("Camera is unavailable in this voice-only tutor.");
 }
 
 function disableCamera() {
@@ -752,45 +722,6 @@ function disableCamera() {
   camPip.classList.remove("visible");
   camPip.setAttribute("aria-hidden", "true");
   document.body.classList.remove("cam-on");
-}
-
-/** Auto-start the webcam on arrival (the camera tool is on by default). If the
- *  user declines the permission, switch the tool off and reflect it in the UI
- *  rather than nagging. */
-async function autoStartCamera() {
-  if (!toolsEnabled.camera_snapshot || cameraStream) return;
-  try {
-    await enableCamera();
-  } catch (err) {
-    console.warn("[main] camera auto-start declined/failed:", err);
-    toolsEnabled.camera_snapshot = false;
-    saveTools();
-    syncToolsUi();
-  }
-}
-
-/** Track the browser's camera permission so a later re-grant (e.g. the user
- *  unblocks it from the address bar after a denial) turns the camera back on
- *  without another toggle, and a revoke turns it off. Best-effort: the
- *  Permissions API doesn't support "camera" everywhere (e.g. Safari). */
-async function watchCameraPermission() {
-  try {
-    const status = await navigator.permissions?.query?.({ name: /** @type {any} */ ("camera") });
-    if (!status) return;
-    status.addEventListener("change", () => {
-      if (status.state === "granted") {
-        if (!toolsEnabled.camera_snapshot) { toolsEnabled.camera_snapshot = true; saveTools(); }
-        void autoStartCamera();
-        syncToolsUi();
-      } else if (status.state === "denied") {
-        disableCamera();
-        if (toolsEnabled.camera_snapshot) { toolsEnabled.camera_snapshot = false; saveTools(); }
-        syncToolsUi();
-      }
-    });
-  } catch {
-    // Permissions API unavailable for "camera" — the toggle still re-asks.
-  }
 }
 
 /**
@@ -1462,9 +1393,6 @@ async function doStart(audioContext = null) {
     throw err;
   }
 
-  // The webcam is started on arrival (autoStartCamera), so nothing to do here;
-  // a still-pending grant just means the snapshot tool isn't ready yet.
-
   const common = {
     reasoningEffort: reasoning.effort,
     localVad: settings.localVad,
@@ -1780,10 +1708,6 @@ setState("idle");
 chat.renderEmptyState();
 initGateArc();
 void fetchConfig();
-// Start the webcam as soon as the user lands (camera tool defaults on), and
-// react to later permission changes (re-grant after a denial re-enables it).
-void autoStartCamera();
-void watchCameraPermission();
 
 // Reconcile a live session if the tab is closed/hidden mid-call (no teardown).
 window.addEventListener("pagehide", () => { endTrackedSession(); endQueueTicket(); });

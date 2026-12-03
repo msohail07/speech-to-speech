@@ -54,6 +54,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from tutor_brain.router import router as tutor_router
 
 logger = logging.getLogger("s2s.search")
 
@@ -148,6 +149,7 @@ LB_FAILURE_HEADER_NAMES = (
 )
 
 app = FastAPI(title="s2s-demo")
+app.include_router(tutor_router)
 
 
 @app.get("/vendor/openai-realtime-agents.umd.js", include_in_schema=False)
@@ -717,6 +719,12 @@ async def session_end(request: Request):
     return {"ok": True}
 
 
-# Static front-end. Registered last so the /api routes win. `html=True` serves
-# index.html at "/". The repo is public anyway, so serving the dir is fine.
+@app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+def tutor_home():
+    """Serve the voice-only math workspace instead of the upstream demo."""
+    return FileResponse(os.path.join(HERE, "tutor.html"), headers={"Cache-Control": "no-store"})
+
+
+# Registered last so the API and tutor landing page routes take precedence.
 app.mount("/", StaticFiles(directory=HERE, html=True), name="static")

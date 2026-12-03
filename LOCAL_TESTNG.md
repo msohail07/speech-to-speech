@@ -39,3 +39,8 @@ uv run --no-sync speech-to-speech local --tts kokoro --echo-cancellation
 - Press `Ctrl+C` in the Terminal window to request a graceful shutdown. Wait a few seconds for it to release the models and audio devices and return to the prompt.
 - Avoid `Ctrl+Z`, which pauses the job instead of stopping it. If pressed accidentally, run `fg` to resume it in the foreground, then press `Ctrl+C`.
 
+
+----
+
+# Run web app locally
+bash scripts/local-voice-browser.sh

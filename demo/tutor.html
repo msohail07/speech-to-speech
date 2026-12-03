@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6fb">
+  <title>Orbit · Math, together</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236858d6'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="tutor.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Curriculum and workspace">
+    <div class="sidebar-top">
+      <a class="brand" href="/" aria-label="Orbit home">
+        <span class="brand-mark">✳</span>
+        <span>orbit<span class="brand-dot">.</span></span>
+      </a>
+      <span class="offline-pill" title="Runs entirely on this laptop — Wi-Fi optional">OFFLINE READY</span>
+    </div>
+
+    <div class="subject-switcher" id="subject-switcher" role="tablist" aria-label="Select subject"></div>
+
+    <button class="explore-cta" id="explore-btn" type="button">
+      <span class="explore-cta-icon">✦</span>
+      <span class="explore-cta-text">
+        <strong>Just Talk · Open Canvas</strong>
+        <small>Discuss any idea aloud with live visuals</small>
+      </span>
+      <span class="explore-cta-arrow">›</span>
+    </button>
+
+    <div class="mastery-summary" id="mastery-summary">
+      <div class="mastery-summary-top">
+        <span id="mastery-subject-label">Linear Algebra</span>
+        <strong id="mastery-stars-count">0 / 120 ★</strong>
+      </div>
+      <div class="mastery-bar"><div class="mastery-bar-fill" id="mastery-bar-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="sidebar-heading"><span>COURSE PATH</span><span id="lesson-count-label">24 LESSONS</span></div>
+    <nav class="curriculum-nav" aria-label="Course lessons" id="lesson-list"></nav>
+
+    <div class="sidebar-footer">
+      <span class="local-icon">⌂</span>
+      <div>
+        <strong>100% Local on your Mac</strong>
+        <small>SymPy truth · Qwen + Kokoro offline</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb" id="breadcrumb">
+        <span id="crumb-subject">Linear Algebra</span>
+        <span class="sep">/</span>
+        <strong id="crumb">Vector Addition &amp; Subtraction</strong>
+      </div>
+
+      <div class="caption-strip" id="caption-strip" aria-live="polite">
+        <span class="caption-light" id="caption-light"></span>
+        <span class="caption-state" id="caption-state">Ready</span>
+        <span class="caption-text" id="caption-text">Click Start talking, or type a step below to watch your ink land.</span>
+      </div>
+
+      <div class="top-actions">
+        <span class="latency-pill hidden" id="latency-pill" title="Voice turn latency"></span>
+        <button class="ghost-btn" id="demo-btn" type="button" title="Watch the 90-second interactive board demo">▶ Demo</button>
+        <button class="ghost-btn" id="recap-btn" type="button" title="View your local session recap card">★ Recap</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="learning-grid">
+        <!-- CENTER HERO: INTELLIGENT BOARD + STAGE -->
+        <div class="board-card">
+          <div class="board-header">
+            <div class="board-header-left">
+              <div class="section-kicker">
+                <span class="section-icon">▧</span>
+                <span id="board-kicker">GUIDED LESSON · UNIT 1</span>
+              </div>
+              <h1 class="board-title" id="lesson-title">Vector Addition &amp; Subtraction</h1>
+              <p class="board-subtitle" id="lesson-subtitle">Tip-to-tail motion and matching components.</p>
+            </div>
+
+            <div class="board-header-right">
+              <div class="level-bar" id="level-bar" role="group" aria-label="Mastery level selector"></div>
+              <div class="explore-stage-bar hidden" id="explore-stage-bar" role="group" aria-label="Switch visual stage">
+                <button type="button" class="stage-chip" data-quick-stage="vectors">Vectors</button>
+                <button type="button" class="stage-chip" data-quick-stage="matrix_transform">2D Matrix</button>
+                <button type="button" class="stage-chip" data-quick-stage="lines">Crossing Lines</button>
+                <button type="button" class="stage-chip" data-quick-stage="curve">Curve</button>
+              </div>
+              <div class="board-utility-row">
+                <button class="mini-pill-btn hidden" id="alt-stage-btn" type="button">⇄ Balance / Graph</button>
+                <button class="mini-pill-btn" id="fresh-problem-btn" type="button">↻ New problem</button>
+                <button class="mini-pill-btn" id="clear-board-btn" type="button">⌫ Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Problem Banner (Guided Mode) -->
+          <div class="problem-banner" id="problem-banner">
+            <div class="problem-main">
+              <span class="problem-tag" id="level-badge">★1 Warm-up</span>
+              <div class="problem-math" id="problem"></div>
+            </div>
+            <p class="problem-question" id="question"></p>
+          </div>
+
+          <!-- Open Canvas ("Just Talk") Starter Sparks -->
+          <div class="explore-banner hidden" id="explore-banner">
+            <div class="explore-banner-copy">
+              <strong id="explore-banner-title">What’s on your mind in Linear Algebra?</strong>
+              <p>Talk freely about any concept, ask “why?”, bring a homework problem, or tap a spark below to launch an interactive visual.</p>
+            </div>
+            <div class="spark-chips" id="spark-chips"></div>
+          </div>
+
+          <!-- SPLIT CANVAS: LIVING NOTEBOOK (LEFT) + INTERACTIVE VISUAL STAGE (RIGHT) -->
+          <div class="board-split">
+            <div class="notebook-pane">
+              <div class="pane-head">
+                <div class="ink-legend">
+                  <span class="legend-item legend-you"><i></i>You</span>
+                  <span class="legend-item legend-pip"><i></i>Pip</span>
+                  <span class="legend-item legend-amber"><i></i>Look again</span>
+                </div>
+                <button type="button" class="text-btn" id="undo-line-btn" title="Undo your last line">↶ Undo</button>
+              </div>
+
+              <div class="notebook-empty" id="notebook-empty">
+                <span class="notebook-empty-icon">✎</span>
+                <p><strong>Say a step aloud or type below.</strong><br>Your move appears here in your own colour before Pip even replies.</p>
+              </div>
+              <div class="notebook-lines" id="notebook-lines" aria-live="polite"></div>
+            </div>
+
+            <div class="stage-pane">
+              <div id="stage-host" class="stage-host" aria-label="Interactive math visual stage"></div>
+              <div class="stage-toast hidden" id="stage-toast" role="status"></div>
+            </div>
+          </div>
+
+          <!-- LIVE-PREVIEW INPUT + 4-RUNG HINT LADDER DOCK -->
+          <div class="board-dock">
+            <div class="live-preview hidden" id="live-preview">
+              <span class="live-preview-label">LIVE PREVIEW</span>
+              <div class="live-preview-math" id="live-preview-math"></div>
+            </div>
+
+            <div class="dock-row">
+              <div class="step-input-wrap">
+                <input
+                  id="step-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Say or type a step (e.g. subtract 5, 3x = 15, (4, 4), det = 6)…"
+                  aria-label="Type a math step or answer"
+                >
+                <button id="submit-step-btn" class="submit-step-btn" type="button">Write step ↵</button>
+              </div>
+
+              <button id="hint-btn" class="hint-btn" type="button">
+                <span class="hint-star">✧</span>
+                <span id="hint-btn-label">Hint · Notice (1/4)</span>
+              </button>
+            </div>
+
+            <div class="hint-banner hidden" id="hint-banner" role="status">
+              <span class="hint-rung-pill" id="hint-rung-pill">Notice</span>
+              <p id="hint-banner-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PIP VOICE COMPANION + TRANSCRIPT -->
+        <aside class="tutor-column">
+          <div class="tutor-card">
+            <div class="tutor-top">
+              <div>
+                <div class="section-kicker"><span class="section-icon">✳</span> STUDY COMPANION</div>
+                <h2>Meet Pip<span class="name-star"> ✦</span></h2>
+              </div>
+              <span class="voice-mode-badge" id="voice-mode-badge">LOCAL VOICE</span>
+            </div>
+
+            <div class="pip-scene" id="pip-scene" aria-hidden="true">
+              <div class="pip-sparkle pip-sparkle-one">✦</div>
+              <div class="pip-sparkle pip-sparkle-two">✧</div>
+              <div class="pip-orbit pip-orbit-one"></div>
+              <div class="pip-orbit pip-orbit-two"></div>
+              <svg class="pip" viewBox="0 0 240 220" fill="none">
+                <ellipse cx="120" cy="202" rx="62" ry="10" fill="#9690D5" opacity=".15"/>
+                <path d="M55 105C38 99 31 107 36 121C40 133 51 139 64 136" fill="#B7ACF8" stroke="#665ACB" stroke-width="4" stroke-linecap="round"/>
+                <path d="M184 105C201 99 208 107 203 121C199 133 188 139 175 136" fill="#B7ACF8" stroke="#665ACB" stroke-width="4" stroke-linecap="round"/>
+                <path d="M77 169C74 184 79 191 91 188M162 169C165 184 160 191 148 188" stroke="#665ACB" stroke-width="6" stroke-linecap="round"/>
+                <rect x="51" y="35" width="138" height="141" rx="65" fill="#BDB2FF" stroke="#665ACB" stroke-width="4"/>
+                <ellipse cx="120" cy="111" rx="55" ry="47" fill="#F9F7FF"/>
+                <ellipse cx="98" cy="106" rx="5" ry="7" fill="#403A76"/>
+                <ellipse cx="142" cy="106" rx="5" ry="7" fill="#403A76"/>
+                <path d="M111 122Q120 131 129 122" stroke="#403A76" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="85" cy="118" r="6" fill="#F4B6C8" opacity=".7"/>
+                <circle cx="155" cy="118" r="6" fill="#F4B6C8" opacity=".7"/>
+                <path d="M119 34V22M111 20L120 11L129 20" stroke="#665ACB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="120" cy="10" r="5" fill="#FFE4A2" stroke="#665ACB" stroke-width="3"/>
+              </svg>
+            </div>
+
+            <div class="pip-status">
+              <span id="status-dot"></span>
+              <span id="voice-status">Ready when you are</span>
+            </div>
+
+            <div class="voice-actions">
+              <button class="primary-button" id="voice-toggle" type="button">
+                <span id="voice-icon">◉</span>
+                <span id="voice-label">Start talking</span>
+              </button>
+              <button class="icon-button" id="mute" type="button" aria-label="Mute microphone" title="Mute microphone" disabled>🎙</button>
+            </div>
+
+            <div class="ptt-row">
+              <label class="ptt-toggle" for="ptt-checkbox">
+                <input type="checkbox" id="ptt-checkbox">
+                <span>Hold <strong>Space</strong> to talk</span>
+              </label>
+              <span class="ptt-state" id="ptt-state">Hands-free</span>
+            </div>
+
+            <p class="voice-tip" id="voice-tip">Cut in anytime — Pip stops mid-word and listens.</p>
+          </div>
+
+          <div class="conversation-card">
+            <div class="conversation-title">
+              <span><span class="section-icon">☰</span> CONVERSATION</span>
+              <span class="live-label" id="live-label">LIVE TRANSCRIPT</span>
+            </div>
+            <div id="transcript" class="transcript" aria-live="polite">
+              <div class="empty-chat">
+                <span>✧</span>
+                <p>Your conversation with Pip<br>will appear here.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Local Session Recap Modal -->
+<div class="modal-backdrop hidden" id="recap-modal" role="dialog" aria-modal="true" aria-labelledby="recap-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="section-kicker">SAVED LOCALLY ON THIS MAC</div>
+        <h2 id="recap-title">Your Learning Recap ★</h2>
+      </div>
+      <button type="button" class="icon-close" id="recap-close" aria-label="Close recap">✕</button>
+    </div>
+    <div class="recap-body" id="recap-body"></div>
+  </div>
+</div>
+
+<script src="/vendor/openai-realtime-agents.umd.js"></script>
+<script type="module" src="/tutor/app.js"></script>
+</body>
+</html>
