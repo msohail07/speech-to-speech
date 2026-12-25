@@ -34,7 +34,33 @@ On an **Apple Silicon Mac running macOS 14 or newer**, install [uv](https://docs
 
 Open [Math canvas](http://127.0.0.1:7860/math/) in Chrome. You can start working while the speech models load. When the realtime server is listening on port 8765, select **Talk to tutor** and allow microphone access. The tutor opens with a question. Interrupt out loud to change direction, or use the microphone button to mute. Click the call status to toggle captions. The × beside it ends the call. Ctrl+C stops both servers.
 
-### Try a lesson
+### Build and evaluate a digit classifier
+
+The main canvas is a seven-lesson introductory course on neural networks. Allow about 70 minutes. Basic algebra and fractions are enough to begin. The learner starts with a working classifier and finishes with a trained model, an evaluation on new writers and a recommendation for a scanning team.
+
+1. **Pixels and inputs** — Draw a digit, toggle pixel values, then use **Trace this guess**. The trace compares the two leading scores, identifies the largest individual contribution to their difference and follows one pixel through the real weights. The eight input nodes summarize rows of the grid.
+2. **Weights and bias** — Construct a detector and cancel its score by moving the bias.
+3. **Hidden layers** — Toggle ReLU and inspect all four combinations of two lights to solve XOR.
+4. **Probability and loss** — Change competing scores and watch the true digit's probability and cross-entropy loss.
+5. **Backpropagation** — Trace a gradient, adjust the learning rate and predict the next weight.
+6. **Train and compare** — Run a linear baseline and a hidden layer at the same rate and epoch count. Inspect both loss curves and compare validation results. The first run presets a different width for the second.
+7. **Final project** — Balance incorrect automatic decisions against staff review capacity. Select a model and cutoff using validation data. Freeze the choice, inspect mistakes on unseen writers and decide whether the team should proceed. A defensible decision to withhold the model can earn full credit.
+
+Each lesson includes two checks with hints, retries and feedback. Use **Field guide** for the glossary and a confirmed reset. Completed checks, lab milestones, the last lesson, run metrics and optional report notes persist in local browser storage. Drawings and voice are excluded from that storage. The course is for practice. Students can access the source and reset their attempts.
+
+Ask the local tutor “Why did it guess seven?”, “Go to lesson two”, “Set the bias to minus one point five”, or “Give me a hint.” It receives the current lesson, visible explanation, lab status and next question. The browser checks numeric answers and option numbers. Training, the final selection, printing, downloads and resets stay under direct learner control.
+
+After evaluation, try a drawing with your own model or download **my_digit_classifier.py**. Run it with `python3 my_digit_classifier.py` to classify the example. To classify a different sample, pass 64 space-separated counts from 0 to 16 in row order. No Python packages are needed. Answer both final checks to add notes and print the project report or save it as a PDF.
+
+### Reproducibility and scope
+
+The browser performs real mini-batch gradient descent and inference in JavaScript. It uses a batch size of 32, seeded initialization and per-epoch shuffling. Model choices include the linear baseline and a single ReLU layer of 8, 16 or 32 units. The course needs no additional ML runtime. It reconstructs the selected model from its settings on reload. See [data source, license and split](math/digits/DATA.md).
+
+For a smoke test, train the two suggested configurations. Choose the 16-unit run at learning rate 0.15 for 8 epochs with a 75% cutoff. It meets both validation targets. On the original UCI test set it classifies 1,692 of 1,797 correctly before triage, with 33 errors among the 1,578 automatic decisions and 219 reviews. The evaluation changes when you choose different settings. These results apply to this dataset and preprocessing. A drawing made by hand in the browser can differ considerably from a centered scan.
+
+### Scratchpad
+
+Select **Scratchpad** to open [the original notebook](http://127.0.0.1:7860/math/notebook.html) in another tab. End any existing voice call before starting a new one.
 
 - Drag B down past A’s height, or focus B and use the arrow keys. Watch the rise change sign. Ask “Why did the slope turn negative?”
 - Say “Show me step two” or select a numbered marker to replay the work. Play walks down the page automatically. Scrolling or speaking pauses the walkthrough.
@@ -47,7 +73,7 @@ The launcher uses an isolated `.venv-math`, Python 3.11 and the demo's pinned np
 
 The 16 GB target assumes one learner. Parakeet TDT recognizes speech, Qwen3.5-4B 4-bit runs via MLX, and Kokoro-82M speaks one sentence at a time. The launcher caps model output at 192 tokens, keeps eight interactions and skips background history summarization. These are starting settings, not measured memory or latency guarantees. Browser echo cancellation and local Silero detection help with speakers. Use headphones if the tutor hears itself. The mic stays live during playback. Server VAD confirms interruptions and the existing adapter truncates interrupted playback. This is turn-based generation with barge-in.
 
-The canvas calculates the worked examples and practice answers for three families.
+The scratchpad calculates the worked examples and practice answers for three families.
 
 - Slope between two distinct grid points (integer x from 1–6 and y from 1–5).
 - Linear equations `ax + b = c` with integer coefficients, nonzero a, up to two digits for a and b and three for c.
@@ -55,7 +81,7 @@ The canvas calculates the worked examples and practice answers for three familie
 
 For other topics the tutor can speak and write plain-text steps under **Tutor notes**. These notes and verbal explanations come from the model and can be wrong. The current problem, focus and practice feedback are sent to the local model. The notebook is separate from the model’s short conversation history.
 
-To run the browser only, follow the web app setup below and visit `/math/`. The diagrams, animations and practice work without the speech server. Run `npm run test:ui --prefix demo` with Playwright Chromium installed to exercise the board and a simulated voice session.
+To run the browser only, follow the web app setup below and visit `/math/`. All seven lessons, including training and export, work without the speech server. Run `npm run test:ui --prefix demo` with Playwright Chromium installed to exercise the board and a simulated voice session.
 
 ## Quick start (local)
 

@@ -4,6 +4,7 @@
 
 Run `./scripts/math-tutor.sh` from the repository root, then open
 [the canvas](http://127.0.0.1:7860/math/). See [setup and test steps](demo/README.md#local-math-tutor).
+The canvas opens the neural networks course. **Scratchpad** opens the math notebook.
 Stop the voice-only pipeline below before starting the tutor.
 
 ## Run the voice assistant alone

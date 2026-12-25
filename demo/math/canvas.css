@@ -255,3 +255,6 @@ dialog .primary { width: 100%; margin-top: 22px; }
 @media (prefers-reduced-motion: no-preference) {
   .note.drawing .math { animation: reveal calc(.55s * var(--pace)) both; }
 }
+.course-link { color: var(--y); font-size: 14px; text-decoration: none; padding: 12px 4px; }
+.course-link:hover { text-decoration: underline; }
+@media (max-width: 490px) { .brand { font-size: 0; } }

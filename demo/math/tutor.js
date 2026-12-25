@@ -33,6 +33,7 @@ export function applyTool(call, board) {
 }
 
 function instructions(board) {
+  if (board.instructions) return board.instructions();
   return `You are a patient one-to-one spoken math tutor. Give one short explanation or hint, then pause for the learner. Ask one specific question at a time. Use everyday words, no markdown or LaTeX. Read fractions aloud. Don't give away practice answers unless asked. Use the canvas tool to show requested steps or supported new problems. Use write for one step at a time on other topics when a visual would help. Use check only for an answer the student gave to the practice question. For simple questions just speak. Never claim a drawing changed unless confirmed. The current board supersedes older work.\n${board.context()}`;
 }
 
@@ -103,8 +104,8 @@ export function setupTutor(board) {
       transport: "websocket", directUrl: "ws://127.0.0.1:8765/v1/realtime",
       audioContext: audio, voice: "bm_fable", language: "en", reasoningEffort: "none",
       startupGreeting: "Start with one short question about the current board. Let me try it before giving hints.",
-      localVad: true, instructions: instructions(board), tools: [tool],
-      executeTool: async input => call === session ? applyTool(input, board) : { output: "Session ended." },
+      localVad: true, instructions: instructions(board), tools: [board.tool ?? tool],
+      executeTool: async input => call === session ? (board.executeTool ? board.executeTool(input) : applyTool(input, board)) : { output: "Session ended." },
       acquireMic: async () => {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
@@ -146,7 +147,7 @@ export function setupTutor(board) {
       session.ready = true;
       render();
       sync();
-      show("You can interrupt anytime. Try “Show me step two.”");
+      show(board.welcome ?? "You can interrupt anytime. Try “Show me step two.”");
     } catch (e) {
       if (call !== session) return;
       hangUp(e.name === "NotAllowedError" ? "Allow microphone access for localhost and try again." :
