@@ -1,8 +1,12 @@
 # Local Testing
 
-_Updated: Nov 30_
+## Math tutor on Apple Silicon
 
-## Run Locally
+Run `./scripts/math-tutor.sh` from the repository root, then open
+[the canvas](http://127.0.0.1:7860/math/). See [setup and test steps](demo/README.md#local-math-tutor).
+Stop the voice-only pipeline below before starting the tutor.
+
+## Run the voice assistant alone
 
 ### With headphones (recommended for first test)
 
@@ -27,7 +31,7 @@ uv run --no-sync speech-to-speech local --tts kokoro --echo-cancellation
 ## Current Status
 
 - Running as a generic voice assistant pipeline.
-- Math tutor and canvas are not built yet.
+- The terminal-only commands above run independently of the browser tutor.
 
 ## Test Checklist
 

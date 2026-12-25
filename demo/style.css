@@ -869,6 +869,9 @@ a:hover {
 .circle-subcaption[hidden] { display: none; }
 
 /* Reasoning stays within reach before and during a conversation. */
+.session-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.math-link { text-decoration: none; }
+.orb-wrap.live ~ .reasoning-control .math-link { display: none; }
 .reasoning-control { display: grid; justify-items: center; gap: 6px; }
 .reasoning-status {
   margin: 0;

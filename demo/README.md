@@ -24,6 +24,39 @@ Both choices run one `RealtimeSession` adapter over the pinned official
 queue, audio, visualization, device, camera, and metering behavior out of the
 protocol implementation.
 
+## Local math tutor
+
+On an **Apple Silicon Mac running macOS 14 or newer**, install [uv](https://docs.astral.sh/uv/) and Node.js with npm. From the repository root, run
+
+```bash
+./scripts/math-tutor.sh
+```
+
+Open [Math canvas](http://127.0.0.1:7860/math/) in Chrome. You can start working while the speech models load. When the realtime server is listening on port 8765, select **Talk to tutor** and allow microphone access. The tutor opens with a question. Interrupt out loud to change direction, or use the microphone button to mute. Click the call status to toggle captions. The × beside it ends the call. Ctrl+C stops both servers.
+
+### Try a lesson
+
+- Drag B down past A’s height, or focus B and use the arrow keys. Watch the rise change sign. Ask “Why did the slope turn negative?”
+- Say “Show me step two” or select a numbered marker to replay the work. Play walks down the page automatically. Scrolling or speaking pauses the walkthrough.
+- Say “Solve three x plus four equals nineteen on the canvas” or choose **New problem** and enter `3x + 4 = 19`. Ask for a hint and try the follow-up. Answers can be numbers or fractions.
+- **Notebook** jumps back to earlier work. Problems and notes are held in this page until reload. Ending the call leaves them in place.
+
+### Local runtime and limits
+
+The launcher uses an isolated `.venv-math`, Python 3.11 and the demo's pinned npm packages. Initial setup and model downloads need internet access. The app loads its fonts, voice SDK and browser VAD locally. No API key is needed. It connects only from localhost or 127.0.0.1 to the loopback WebSocket at port 8765. Avoid running a second copy of the voice pipeline at the same time.
+
+The 16 GB target assumes one learner. Parakeet TDT recognizes speech, Qwen3.5-4B 4-bit runs via MLX, and Kokoro-82M speaks one sentence at a time. The launcher caps model output at 192 tokens, keeps eight interactions and skips background history summarization. These are starting settings, not measured memory or latency guarantees. Browser echo cancellation and local Silero detection help with speakers. Use headphones if the tutor hears itself. The mic stays live during playback. Server VAD confirms interruptions and the existing adapter truncates interrupted playback. This is turn-based generation with barge-in.
+
+The canvas calculates the worked examples and practice answers for three families.
+
+- Slope between two distinct grid points (integer x from 1–6 and y from 1–5).
+- Linear equations `ax + b = c` with integer coefficients, nonzero a, up to two digits for a and b and three for c.
+- Right triangles with integer leg lengths from 1–12. Irrational hypotenuses are displayed to two decimal places.
+
+For other topics the tutor can speak and write plain-text steps under **Tutor notes**. These notes and verbal explanations come from the model and can be wrong. The current problem, focus and practice feedback are sent to the local model. The notebook is separate from the model’s short conversation history.
+
+To run the browser only, follow the web app setup below and visit `/math/`. The diagrams, animations and practice work without the speech server. Run `npm run test:ui --prefix demo` with Playwright Chromium installed to exercise the board and a simulated voice session.
+
 ## Quick start (local)
 
 You need a repository checkout, [uv](https://docs.astral.sh/uv/getting-started/installation/), and Node.js/npm. See the [main README](../README.md#quickstart) for platform notes.
