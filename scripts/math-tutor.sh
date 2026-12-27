@@ -20,12 +20,16 @@ done
 # Keep the tutor's Python and optional TTS dependencies separate from a developer's .venv.
 export UV_PROJECT_ENVIRONMENT="$PWD/.venv-math"
 uv sync --python 3.11 --extra kokoro
+bin="$UV_PROJECT_ENVIRONMENT/bin"
+# Kokoro's English phonemizer otherwise runs an untargeted uv pip install,
+# which can put the model in .venv. Sync may prune it, so install after sync.
+uv pip install --python "$bin/python" \
+  https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 if [[ ! -f demo/node_modules/@openai/agents-realtime/dist/bundle/openai-realtime-agents.umd.js ||
       demo/package-lock.json -nt demo/node_modules/.package-lock.json ]]; then
   npm ci --prefix demo
 fi
 
-bin="$UV_PROJECT_ENVIRONMENT/bin"
 "$bin/python" - <<'PY'
 import socket
 for port in (7860, 8765):
